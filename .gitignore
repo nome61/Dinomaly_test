@@ -1,0 +1,26 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pretrained weights, checkpoints, and experiment outputs
+backbones/weights/
+saved_results/
+visualize/
+feature/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.bin
+
+# Datasets
+mvtec_anomaly_detection/
+VisA/
+VisA_pytorch/
+Real-IAD/
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

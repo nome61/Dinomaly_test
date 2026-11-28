@@ -150,7 +150,6 @@ def train(item_list):
 
     model = ViTill(encoder=encoder, bottleneck=bottleneck, decoder=decoder, target_layers=target_layers,
                    mask_neighbor_size=0, fuse_layer_encoder=fuse_layer_encoder, fuse_layer_decoder=fuse_layer_decoder)
-    model = model.to(device)
     trainable = nn.ModuleList([bottleneck, decoder])
 
     for m in trainable.modules():
@@ -161,6 +160,8 @@ def train(item_list):
         elif isinstance(m, nn.LayerNorm):
             nn.init.constant_(m.bias, 0)
             nn.init.constant_(m.weight, 1.0)
+
+    model = model.to(device)
 
     optimizer = StableAdamW([{'params': trainable.parameters()}],
                             lr=2e-3, betas=(0.9, 0.999), weight_decay=1e-4, amsgrad=True, eps=1e-10)
@@ -244,6 +245,7 @@ if __name__ == '__main__':
     parser.add_argument('--save_dir', type=str, default='./saved_results')
     parser.add_argument('--save_name', type=str,
                         default='vitill_mvtec_uni_dinov2br_c392_en29_bn4dp2_de8_laelu_md2_i1_it10k_sams2e3_wd1e4_w1hcosa2e4_ghmp09f01w01_b16_s1')
+    parser.add_argument('--device', type=str, default='cuda:0')
     args = parser.parse_args()
     #
     item_list = ['carpet', 'grid', 'leather', 'tile', 'wood', 'bottle', 'cable', 'capsule',
@@ -251,7 +253,7 @@ if __name__ == '__main__':
     logger = get_logger(args.save_name, os.path.join(args.save_dir, args.save_name))
     print_fn = logger.info
 
-    device = 'cuda:1' if torch.cuda.is_available() else 'cpu'
+    device = args.device if torch.cuda.is_available() else 'cpu'
     print_fn(device)
 
     train(item_list)
